@@ -8,8 +8,8 @@
 Financial institutions often face significant hurdles in lead generation and conversion due to complex qualification criteria. To address this, I conceptualized and developed a machine learning-driven solution: an interactive loan eligibility platform. By leveraging a predictive model that analyzes variables such as income, employment status, and credit history, the system provides users with immediate, personalized loan maximums. This data-driven approach optimized the user experience, resulting in a measurable increase in lead generation from 3% to 5%—a 66.7% improvement in top-of-funnel performance.<a href="https://www.goodvibesquad.com/blog/how-to-improve-your-mortgage-lead-conversion/#:~:text=What%20is%20the%20average%20mortgage,number%20to%204%2D5%25." target="_blank">(Sy)</a>.
 
 **Concepts Applied:**
-- Regression Modeling: Linear, Ridge, Lasso, ElasticNet, Gradient Descent
-- Model Deployment: Heroku, Flask, HTML 
+- Regression Modeling: Linear, Ridge, Lasso, ElasticNet, Stochastic Gradient Descent
+- Model Deployment: Heroku, FastAPI, HTML, CSS
 
 **Problem Statement:**
 - How to increase customer awareness of our financial products?
@@ -41,10 +41,16 @@ Financial institutions often face significant hurdles in lead generation and con
   - Results
     - Linear regression  is the best algorithm out of the five. This is gleaned from the results table using the MAE, MSE, RMSE, and R2 Square metrics. In the table, most algorithms are  similar to one another in terms of performance. The only exception is gradient descent which significantly under performs the other 4. Linear regression is selected because it has better explainability than the other models. Moreover, it is the lightest of the five, making it ideal for web deployment
 - Model Deployment
-  - HTML Index file is created with a form and graphics UI
-  - The ML model is saved as a pickle file
-  - ProcFile for Heroku is created and setup
-  - Heroku is set to show HTML index and embed ML Model
+  - The responsive loan form is served from reusable Jinja templates
+  - The model is trained and saved with `python train_model.py`
+  - `python train_model.py --evaluate` compares the regression candidates
+  - FastAPI serves the form and saved model; the Heroku start command is in `Procfile`
+
+## Local Development
+
+- Install dependencies with `pip install -r requirements.txt`
+- Run the web app with `uvicorn app:app --reload`
+- Run the tests with `python -m unittest discover -s tests`
 
 ----
 ## Conclusion and Recommendations 
