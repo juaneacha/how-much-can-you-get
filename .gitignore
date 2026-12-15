@@ -1,2 +1,6 @@
 models/old_model.pkl
 test.py
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

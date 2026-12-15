@@ -5,25 +5,35 @@ import pickle
 from functools import lru_cache
 from pathlib import Path
 
+import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from loan_schema import CATEGORY_ENCODINGS, MODEL_FEATURES, NUMERIC_LIMITS
 
 
 ROOT_DIR = Path(__file__).resolve().parent
 MODEL_PATH = ROOT_DIR / "models" / "lin_reg.pkl"
+TEMPLATES_DIR = ROOT_DIR / "templates"
+STATIC_DIR = ROOT_DIR / "static"
 
 app = FastAPI()
-templates = Jinja2Templates(directory=str(ROOT_DIR / "templates"))
-app.mount("/static", StaticFiles(directory=str(ROOT_DIR / "templates")), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 
 @lru_cache(maxsize=1)
 def get_model():
     """Load the model once, using a path independent of the launch directory."""
     with MODEL_PATH.open("rb") as model_file:
-        return pickle.load(model_file)
+        model = pickle.load(model_file)
+
+    model_features = getattr(model, "feature_names_in_", None)
+    if model_features is None or tuple(model_features) != MODEL_FEATURES:
+        raise ValueError("The saved model feature order does not match the application schema.")
+    return model
 
 
 def _form_number(form, field):
@@ -38,39 +48,19 @@ def _form_number(form, field):
 
 
 def form_to_features(form):
-    """Parse form fields in the feature order used to train the saved model."""
-    features = [
-        _form_number(form, "NumCreditLines"),
-        _form_number(form, "CreditScore"),
-        _form_number(form, "age"),
-        _form_number(form, "Income"),
-        _form_number(form, "MonthsEmployed"),
-        _form_number(form, "LoanTerm"),
-        _form_number(form, "EmploymentType"),
-        _form_number(form, "MaritalStatus"),
-        _form_number(form, "HasDependents"),
-        _form_number(form, "LoanPurpose"),
-        _form_number(form, "Education"),
-        _form_number(form, "HasMortgage"),
-        _form_number(form, "HasCoSigner"),
-    ]
+    """Parse and validate form values in the trained model's feature order."""
+    values = {field: _form_number(form, field) for field in MODEL_FEATURES}
 
-    limits = (
-        (1, 4, "Number of Credit Lines"),
-        (300, 850, "Credit Score"),
-        (18, 99, "Age"),
-        (15000, 150000, "Income"),
-        (0, 120, "Months Employed"),
-        (12, 60, "Loan Term"),
-    )
-    for (minimum, maximum, label), value in zip(limits, features):
+    for field, (minimum, maximum, label) in NUMERIC_LIMITS.items():
+        value = values[field]
         if value < minimum or value > maximum:
             raise ValueError(f"{label} must be between {minimum} and {maximum}.")
 
-    if any(value < 0 for value in features[6:]):
-        raise ValueError("Please select a value for each category.")
+    for field, encoding in CATEGORY_ENCODINGS.items():
+        if values[field] not in encoding.values():
+            raise ValueError(f"Select a valid {field}.")
 
-    return [features]
+    return [values[field] for field in MODEL_FEATURES]
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -95,7 +85,8 @@ async def predict(request: Request):
             status_code=400,
         )
 
-    prediction = float(get_model().predict(features)[0])
+    model_input = pd.DataFrame([features], columns=MODEL_FEATURES)
+    prediction = float(get_model().predict(model_input)[0])
     if not math.isfinite(prediction):
         raise ValueError("The model returned an invalid loan estimate.")
 

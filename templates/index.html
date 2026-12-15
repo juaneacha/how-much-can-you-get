@@ -1,142 +1,9 @@
 {% extends "base.html" %}
 
-{% block styles %}
-<style>
-@import url("https://fonts.googleapis.com/css?family=Poppins:200i,400&display=swap");
-
-:root {
-  --color-white: #111;
-  --color-darkblue-alpha: rgba(255, 255, 255, 0.92);
-  --color-green: #008000;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  background: #090909 url("{{ url_for('static', path='/background_pic.jpg') }}") center / cover fixed;
-  color: var(--color-white);
-  font-family: Poppins, sans-serif;
-  font-size: 1rem;
-  line-height: 1.4;
-  margin: 0;
-}
-
-.container {
-  margin: 3.125rem auto;
-  max-width: 720px;
-  padding: 0 1rem;
-  width: 100%;
-}
-
-.header {
-  margin-bottom: 1.875rem;
-  padding: 0 0.625rem;
-  text-align: center;
-  text-shadow: 1px 1px 4px #fff;
-}
-
-h1 {
-  line-height: 1.2;
-  margin: 0;
-}
-
-form {
-  background: var(--color-darkblue-alpha);
-  border-radius: 0.25rem;
-  padding: 2.5rem;
-}
-
-.form-group {
-  margin: 0 auto 1.25rem;
-  padding: 0.25rem;
-}
-
-label,
-.form-group > p {
-  display: block;
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0 0 0.5rem;
-}
-
-.radio-label {
-  align-items: center;
-  display: flex;
-  font-size: 1rem;
-  font-weight: 400;
-  margin-bottom: 0.25rem;
-}
-
-input,
-button,
-select {
-  font: inherit;
-  margin: 0;
-}
-
-.form-control {
-  background: #fff;
-  border: 1px solid #ced4da;
-  border-radius: 0.25rem;
-  display: block;
-  height: 2.375rem;
-  padding: 0.375rem 0.75rem;
-  width: 100%;
-}
-
-.form-control:focus {
-  border-color: #008000;
-  box-shadow: 0 0 0 0.2rem rgba(0, 128, 0, 0.18);
-  outline: 0;
-}
-
-.input-radio {
-  margin-right: 0.625rem;
-  min-height: 1.25rem;
-  min-width: 1.25rem;
-}
-
-.submit-button {
-  background: var(--color-green);
-  border: 0;
-  border-radius: 2px;
-  color: #fff;
-  cursor: pointer;
-  display: block;
-  font-weight: 700;
-  padding: 0.75rem;
-  width: 100%;
-}
-
-.error {
-  background: #fff1f1;
-  border: 1px solid #c00;
-  border-radius: 0.25rem;
-  color: #900;
-  margin-bottom: 1rem;
-  padding: 0.75rem;
-}
-
-@media (max-width: 480px) {
-  .container {
-    margin-top: 1rem;
-  }
-
-  form {
-    padding: 1.25rem;
-  }
-}
-</style>
-{% endblock %}
-
 {% block content %}
 <main class="container">
   <header class="header">
-    <h1 id="title">How Much Money Can You Get For a Loan?</h1>
+    <h1 id="title" class="text-center">How Much Money Can You Get For A Loan?</h1>
   </header>
   {% if error_message %}
     <p class="error" role="alert">{{ error_message }}</p>
@@ -144,31 +11,31 @@ select {
   <form action="{{ url_for('predict') }}" method="post" id="survey-form">
     <div class="form-group">
       <label for="NumCreditLines">Number of Credit Lines</label>
-      <input type="number" name="NumCreditLines" id="NumCreditLines" min="1" max="4" class="form-control" placeholder="1 to 4" required>
+      <input type="number" name="NumCreditLines" id="NumCreditLines" min="1" max="4" class="form-control" placeholder="Please Enter Number of Credit Lines" required>
     </div>
     <div class="form-group">
       <label for="CreditScore">Credit Score</label>
-      <input type="number" name="CreditScore" id="CreditScore" min="300" max="850" class="form-control" placeholder="300 to 850" required>
+      <input type="number" name="CreditScore" id="CreditScore" min="300" max="850" class="form-control" placeholder="Please Enter Credit Score" required>
     </div>
     <div class="form-group">
-      <label for="age">Age</label>
-      <input type="number" name="age" id="age" min="18" max="99" class="form-control" placeholder="18 to 99" required>
+      <label for="Age">Age</label>
+      <input type="number" name="Age" id="Age" min="18" max="99" class="form-control" placeholder="Please Enter Age" required>
     </div>
     <div class="form-group">
       <label for="Income">Income</label>
-      <input type="number" name="Income" id="Income" min="15000" max="150000" class="form-control" placeholder="Annual income" required>
+      <input type="number" name="Income" id="Income" min="15000" max="150000" class="form-control" placeholder="Please Enter Income" required>
     </div>
     <div class="form-group">
       <label for="MonthsEmployed">Months Employed</label>
-      <input type="number" name="MonthsEmployed" id="MonthsEmployed" min="0" max="120" class="form-control" placeholder="0 to 120" required>
+      <input type="number" name="MonthsEmployed" id="MonthsEmployed" min="0" max="120" class="form-control" placeholder="Please Enter Months Employed" required>
     </div>
     <div class="form-group">
-      <label for="LoanTerm">Loan Term (months)</label>
-      <input type="number" name="LoanTerm" id="LoanTerm" min="12" max="60" class="form-control" placeholder="12 to 60" required>
+      <label for="LoanTerm">Loan Term</label>
+      <input type="number" name="LoanTerm" id="LoanTerm" min="12" max="60" class="form-control" placeholder="Please Enter Loan Term" required>
     </div>
     <div class="form-group">
       <p>Employment Type</p>
-      <select name="EmploymentType" class="form-control" required>
+      <select id="EmploymentType" name="EmploymentType" class="form-control" required>
         <option disabled selected value="">Please Select Employment Type</option>
         <option value="0">Full-Time</option>
         <option value="3">Part-Time</option>
@@ -178,7 +45,7 @@ select {
     </div>
     <div class="form-group">
       <p>Marital Status</p>
-      <select name="MaritalStatus" class="form-control" required>
+      <select id="MaritalStatus" name="MaritalStatus" class="form-control" required>
         <option disabled selected value="">Please Select Marital Status</option>
         <option value="0">Divorced</option>
         <option value="1">Married</option>
@@ -187,7 +54,7 @@ select {
     </div>
     <div class="form-group">
       <p>Dependents</p>
-      <select name="HasDependents" class="form-control" required>
+      <select id="HasDependents" name="HasDependents" class="form-control" required>
         <option disabled selected value="">Please Select One</option>
         <option value="0">Yes</option>
         <option value="1">No</option>
@@ -195,7 +62,7 @@ select {
     </div>
     <div class="form-group">
       <p>Loan Purpose</p>
-      <select name="LoanPurpose" class="form-control" required>
+      <select id="LoanPurpose" name="LoanPurpose" class="form-control" required>
         <option disabled selected value="">Please Select The Purpose of The Loan</option>
         <option value="1">Auto</option>
         <option value="2">Business</option>
@@ -206,20 +73,20 @@ select {
     </div>
     <div class="form-group">
       <p>Education</p>
-      <label class="radio-label"><input name="Education" value="2" type="radio" class="input-radio">High School</label>
-      <label class="radio-label"><input name="Education" value="0" type="radio" class="input-radio" checked>Bachelor's</label>
-      <label class="radio-label"><input name="Education" value="1" type="radio" class="input-radio">Master's</label>
-      <label class="radio-label"><input name="Education" value="3" type="radio" class="input-radio">PhD</label>
+      <label><input id="Education-2" name="Education" value="2" type="radio" class="input-radio">High School</label>
+      <label><input id="Education-0" name="Education" value="0" type="radio" class="input-radio" checked>Bachelor's</label>
+      <label><input id="Education-1" name="Education" value="1" type="radio" class="input-radio">Master's</label>
+      <label><input id="Education-3" name="Education" value="3" type="radio" class="input-radio">PhD</label>
     </div>
     <div class="form-group">
       <p>Mortgage</p>
-      <label class="radio-label"><input name="HasMortgage" value="0" type="radio" class="input-radio">Yes</label>
-      <label class="radio-label"><input name="HasMortgage" value="1" type="radio" class="input-radio" checked>No</label>
+      <label><input id="HasMortgage-0" name="HasMortgage" value="0" type="radio" class="input-radio">Yes</label>
+      <label><input id="HasMortgage-1" name="HasMortgage" value="1" type="radio" class="input-radio" checked>No</label>
     </div>
     <div class="form-group">
       <p>Co-Signer</p>
-      <label class="radio-label"><input name="HasCoSigner" value="0" type="radio" class="input-radio">Yes</label>
-      <label class="radio-label"><input name="HasCoSigner" value="1" type="radio" class="input-radio" checked>No</label>
+      <label><input id="HasCoSigner-0" name="HasCoSigner" value="0" type="radio" class="input-radio">Yes</label>
+      <label><input id="HasCoSigner-1" name="HasCoSigner" value="1" type="radio" class="input-radio" checked>No</label>
     </div>
     <div class="form-group">
       <button type="submit" id="submit" class="submit-button">How Much Can I Get?</button>
